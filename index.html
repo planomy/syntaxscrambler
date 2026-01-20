@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syntax Scrambler - Sentence Building Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Comic+Neue:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .handwritten {
+            font-family: 'Comic Neue', cursive;
+        }
+
+        /* Custom Scrollbar */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+        textarea::-webkit-scrollbar-track {
+            background: transparent; 
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        .dark textarea::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- Header -->
+    <header class="bg-slate-900 dark:bg-slate-950 text-white p-4 shadow-lg sticky top-0 z-50 border-b border-transparent dark:border-slate-800">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i data-lucide="shuffle" class="w-8 h-8 text-emerald-400"></i>
+                <div>
+                    <h1 class="text-xl font-bold leading-none">Syntax <span class="text-emerald-400">Scrambler</span></h1>
+                    <p class="text-xs text-slate-400 mt-1">Sentence Generation Engine</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                 <div class="text-xs font-mono text-slate-500 bg-slate-800 px-3 py-1 rounded-full hidden sm:block">
+                    Teacher Mode: Active
+                </div>
+                <button onclick="toggleDarkMode()" class="p-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-all shadow-sm ring-1 ring-white/10">
+                    <i id="icon-moon" data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                    <i id="icon-sun" data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow p-4 overflow-x-hidden">
+        <div class="max-w-[1600px] mx-auto">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- LEVEL 1: THE EXPANDER -->
+                <div class="flex flex-col gap-4">
+                    <div class="bg-emerald-600 dark:bg-emerald-900 rounded-t-xl p-3 flex justify-between items-center shadow-md transition-colors">
+                        <div class="flex items-center gap-2 text-white">
+                            <i data-lucide="maximize-2" class="w-5 h-5"></i>
+                            <span class="font-bold uppercase tracking-wider text-sm">The Expander</span>
+                        </div>
+                        <button onclick="loadNewChallenge('beginner')" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded text-xs font-bold transition-colors flex items-center gap-2">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> NEW
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-800 rounded-b-xl shadow-sm border border-emerald-100 dark:border-slate-700 flex-grow flex flex-col transition-colors">
+                        <div class="p-6 border-b border-emerald-50 dark:border-slate-700">
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Kernel Sentence</p>
+                            <h2 id="kernel-beginner" class="text-2xl font-bold text-slate-800 dark:text-white mb-4">The dog ran.</h2>
+                            
+                            <div class="bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-100 dark:border-emerald-800 rounded-lg p-3">
+                                <p class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">The Challenge</p>
+                                <p id="constraint-beginner" class="text-emerald-900 dark:text-emerald-100 font-medium">Add an adjective to describe the dog.</p>
+                            </div>
+                        </div>
+
+                        <textarea id="editor-beginner" class="w-full h-48 p-4 text-lg leading-relaxed text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none handwritten transition-colors" placeholder="Write your new sentence here..."></textarea>
+                        
+                        <div class="p-4 border-t border-slate-100 dark:border-slate-700 mt-auto">
+                            <button onclick="revealSolution('beginner')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition-all text-sm flex justify-center items-center gap-2">
+                                Reveal Possible Solution
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="result-beginner" class="bg-white dark:bg-slate-800 rounded-xl shadow-md border-l-4 border-emerald-500 overflow-hidden hidden transition-all">
+                        <div class="p-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-700">
+                            <h4 class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">Possible Solution</h4>
+                            <p id="solution-beginner" class="text-slate-800 dark:text-slate-200 text-lg mt-1 font-medium"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEVEL 2: THE ARCHITECT -->
+                <div class="flex flex-col gap-4">
+                    <div class="bg-blue-600 dark:bg-blue-900 rounded-t-xl p-3 flex justify-between items-center shadow-md transition-colors">
+                        <div class="flex items-center gap-2 text-white">
+                            <i data-lucide="pen-tool" class="w-5 h-5"></i>
+                            <span class="font-bold uppercase tracking-wider text-sm">The Architect</span>
+                        </div>
+                        <button onclick="loadNewChallenge('advanced')" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded text-xs font-bold transition-colors flex items-center gap-2">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> NEW
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-800 rounded-b-xl shadow-sm border border-blue-100 dark:border-slate-700 flex-grow flex flex-col transition-colors">
+                         <div class="p-6 border-b border-blue-50 dark:border-slate-700">
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Kernel Sentence</p>
+                            <h2 id="kernel-advanced" class="text-2xl font-bold text-slate-800 dark:text-white mb-4">The car stopped.</h2>
+                            
+                            <div class="bg-blue-50 dark:bg-blue-900/30 border border-blue-100 dark:border-blue-800 rounded-lg p-3">
+                                <p class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-1">The Challenge</p>
+                                <p id="constraint-advanced" class="text-blue-900 dark:text-blue-100 font-medium">Start with a subordinate clause (Although, Because, While).</p>
+                            </div>
+                        </div>
+                        
+                        <textarea id="editor-advanced" class="w-full h-48 p-4 text-base leading-relaxed text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none font-serif transition-colors" placeholder="Craft your sentence..."></textarea>
+                        
+                        <div class="p-4 border-t border-slate-100 dark:border-slate-700 mt-auto">
+                            <button onclick="revealSolution('advanced')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition-all text-sm flex justify-center items-center gap-2">
+                                Reveal Possible Solution
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="result-advanced" class="bg-white dark:bg-slate-800 rounded-xl shadow-md border-l-4 border-blue-500 overflow-hidden hidden transition-all">
+                        <div class="p-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-700">
+                            <h4 class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">Possible Solution</h4>
+                            <p id="solution-advanced" class="text-slate-800 dark:text-slate-200 text-lg mt-1 font-medium"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEVEL 3: THE POET -->
+                <div class="flex flex-col gap-4">
+                    <div class="bg-fuchsia-700 dark:bg-fuchsia-900 rounded-t-xl p-3 flex justify-between items-center shadow-md transition-colors">
+                        <div class="flex items-center gap-2 text-white">
+                            <i data-lucide="feather" class="w-5 h-5"></i>
+                            <span class="font-bold uppercase tracking-wider text-sm">The Poet</span>
+                        </div>
+                        <button onclick="loadNewChallenge('insanity')" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded text-xs font-bold transition-colors flex items-center gap-2">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> NEW
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-800 rounded-b-xl shadow-sm border border-fuchsia-100 dark:border-slate-700 flex-grow flex flex-col transition-colors">
+                         <div class="p-6 border-b border-fuchsia-50 dark:border-slate-700">
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Kernel Sentence</p>
+                            <h2 id="kernel-insanity" class="text-2xl font-bold text-slate-800 dark:text-white mb-4">The city was quiet.</h2>
+                            
+                            <div class="bg-fuchsia-50 dark:bg-fuchsia-900/30 border border-fuchsia-100 dark:border-fuchsia-800 rounded-lg p-3">
+                                <p class="text-xs font-bold text-fuchsia-600 dark:text-fuchsia-400 uppercase tracking-wider mb-1">The Challenge</p>
+                                <p id="constraint-insanity" class="text-fuchsia-900 dark:text-fuchsia-100 font-medium">Use Personification (give the city human traits).</p>
+                            </div>
+                        </div>
+
+                        <textarea id="editor-insanity" class="w-full h-48 p-4 text-sm leading-relaxed text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-fuchsia-500 resize-none font-mono transition-colors" placeholder="Compose your response..."></textarea>
+                        
+                        <div class="p-4 border-t border-slate-100 dark:border-slate-700 mt-auto">
+                            <button onclick="revealSolution('insanity')" class="w-full bg-fuchsia-700 hover:bg-fuchsia-800 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition-all text-sm flex justify-center items-center gap-2">
+                                Reveal Possible Solution
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="result-insanity" class="bg-white dark:bg-slate-800 rounded-xl shadow-md border-l-4 border-fuchsia-600 overflow-hidden hidden transition-all">
+                        <div class="p-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-700">
+                            <h4 class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">Possible Solution</h4>
+                            <p id="solution-insanity" class="text-slate-800 dark:text-slate-200 text-lg mt-1 font-medium"></p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- DATASETS (50 Entries per level) ---
+
+        // Level 1: The Expander
+        const beginnerData = [
+            { kernel: "The dog ran.", constraint: "Add two adjectives to describe the dog.", solution: "The small, scruffy dog ran." },
+            { kernel: "The dog ran.", constraint: "Change 'ran' to a stronger verb.", solution: "The dog sprinted." },
+            { kernel: "The dog ran.", constraint: "Tell me WHERE the dog ran.", solution: "The dog ran through the muddy park." },
+            { kernel: "The girl laughed.", constraint: "Start the sentence with 'Suddenly,'.", solution: "Suddenly, the girl laughed." },
+            { kernel: "The girl laughed.", constraint: "Add an adverb (ends in -ly) to describe how she laughed.", solution: "The girl laughed loudly." },
+            { kernel: "It rained.", constraint: "Tell me WHEN it rained.", solution: "It rained all night long." },
+            { kernel: "It rained.", constraint: "Add an adjective to describe the rain.", solution: "The freezing rain fell." },
+            { kernel: "The car crashed.", constraint: "Start the sentence with 'Unfortunately,'.", solution: "Unfortunately, the car crashed." },
+            { kernel: "The bird flew.", constraint: "Change 'flew' to a more exciting verb.", solution: "The bird swooped." },
+            { kernel: "He ate the apple.", constraint: "Describe the apple using a color.", solution: "He ate the bright red apple." },
+            { kernel: "The teacher spoke.", constraint: "Add an adverb to show how they spoke.", solution: "The teacher spoke softly." },
+            { kernel: "The door opened.", constraint: "Make it sound scary.", solution: "The door creaked open slowly." },
+            { kernel: "The phone rang.", constraint: "Tell me what happened next using 'and'.", solution: "The phone rang and I answered it." },
+            { kernel: "The cat slept.", constraint: "Tell me WHERE the cat slept.", solution: "The cat slept on the warm rug." },
+            { kernel: "The boy jumped.", constraint: "Start the sentence with 'Happily,'.", solution: "Happily, the boy jumped." },
+            { kernel: "The sun shone.", constraint: "Add an adjective to describe the sun.", solution: "The golden sun shone." },
+            { kernel: "The waves crashed.", constraint: "Change 'crashed' to a louder verb.", solution: "The waves thundered." },
+            { kernel: "The baby cried.", constraint: "Tell me WHY the baby cried using 'because'.", solution: "The baby cried because she was hungry." },
+            { kernel: "The crowd cheered.", constraint: "Start the sentence with 'Loudly,'.", solution: "Loudly, the crowd cheered." },
+            { kernel: "The light flickered.", constraint: "Add an adverb (ends in -ly).", solution: "The light flickered nervously." },
+            { kernel: "The man walked.", constraint: "Change 'walked' to a slower verb.", solution: "The man trudged." },
+            { kernel: "The wind blew.", constraint: "Describe the wind with an adjective.", solution: "The icy wind blew." },
+            { kernel: "The flowers grew.", constraint: "Tell me WHERE they grew.", solution: "The flowers grew in the garden." },
+            { kernel: "The music played.", constraint: "Add an adjective to describe the music.", solution: "The beautiful music played." },
+            { kernel: "The snake slithered.", constraint: "Tell me WHERE it slithered.", solution: "The snake slithered through the grass." },
+            { kernel: "The pizza tasted good.", constraint: "Change 'good' to a better word.", solution: "The pizza tasted delicious." },
+            { kernel: "The rocket launched.", constraint: "Start with 'Finally,'.", solution: "Finally, the rocket launched." },
+            { kernel: "The lion roared.", constraint: "Add an adverb (ends in -ly).", solution: "The lion roared fiercely." },
+            { kernel: "The snow fell.", constraint: "Tell me WHEN it fell.", solution: "The snow fell on Christmas Eve." },
+            { kernel: "The bus arrived.", constraint: "Change 'arrived' to a different verb.", solution: "The bus appeared." },
+            { kernel: "The tree fell.", constraint: "Tell me WHY it fell.", solution: "The tree fell because of the storm." },
+            { kernel: "The fire burned.", constraint: "Add two adjectives to describe the fire.", solution: "The hot, orange fire burned." },
+            { kernel: "The queen waved.", constraint: "Start with 'Slowly,'.", solution: "Slowly, the queen waved." },
+            { kernel: "The fish swam.", constraint: "Tell me WHERE the fish swam.", solution: "The fish swam in the deep ocean." },
+            { kernel: "The bell rang.", constraint: "Change 'rang' to a stronger verb.", solution: "The bell clanged." },
+            { kernel: "The horse ran.", constraint: "Change 'ran' to 'galloped'.", solution: "The horse galloped." },
+            { kernel: "The giant slept.", constraint: "Add an adjective to describe the giant.", solution: "The gentle giant slept." },
+            { kernel: "The stars shone.", constraint: "Tell me WHERE they shone.", solution: "The stars shone in the sky." },
+            { kernel: "The wolf howled.", constraint: "Start with 'Suddenly,'.", solution: "Suddenly, the wolf howled." },
+            { kernel: "The ghost appeared.", constraint: "Add an adverb (ends in -ly).", solution: "The ghost appeared silently." },
+            { kernel: "The cake smelled good.", constraint: "Change 'good' to 'amazing'.", solution: "The cake smelled amazing." },
+            { kernel: "The soldier marched.", constraint: "Tell me WHERE he marched.", solution: "The soldier marched down the road." },
+            { kernel: "The kite flew.", constraint: "Describe the kite using a color.", solution: "The yellow kite flew." },
+            { kernel: "The mouse squeaked.", constraint: "Start with 'Quietly,'.", solution: "Quietly, the mouse squeaked." },
+            { kernel: "The train stopped.", constraint: "Tell me WHEN it stopped.", solution: "The train stopped at midnight." },
+            { kernel: "The monster roared.", constraint: "Add an adjective to describe the monster.", solution: "The green monster roared." },
+            { kernel: "The rain stopped.", constraint: "Start with 'Eventually,'.", solution: "Eventually, the rain stopped." },
+            { kernel: "The grass grew.", constraint: "Change 'grew' to 'sprouted'.", solution: "The grass sprouted." },
+            { kernel: "The team won.", constraint: "Add an adverb (ends in -ly).", solution: "The team won easily." },
+            { kernel: "The book closed.", constraint: "Start with 'Sadly,'.", solution: "Sadly, the book closed." }
+        ];
+
+        // Level 2: The Architect
+        const advancedData = [
+            { kernel: "The soldiers marched.", constraint: "Start with a subordinate conjunction (Although, While, Since).", solution: "Although they were exhausted, the soldiers marched." },
+            { kernel: "The soldiers marched.", constraint: "Use a relative clause (who... or which...) in the middle.", solution: "The soldiers, who were carrying heavy packs, marched." },
+            { kernel: "The soldiers marched.", constraint: "Start with an -ing verb (Marching...).", solution: "Marching in perfect rhythm, the soldiers crossed the field." },
+            { kernel: "The volcano erupted.", constraint: "Start with a prepositional phrase (In the distance...).", solution: "In the distance, the volcano erupted." },
+            { kernel: "The volcano erupted.", constraint: "Turn this into a compound sentence using 'but'.", solution: "The volcano erupted, but the villagers were safe." },
+            { kernel: "She won the race.", constraint: "Start with 'Despite'.", solution: "Despite her injury, she won the race." },
+            { kernel: "The building collapsed.", constraint: "Use the word 'consequently' to connect a cause.", solution: "The earthquake struck; consequently, the building collapsed." },
+            { kernel: "The team lost.", constraint: "Start with 'Even though'.", solution: "Even though they played well, the team lost." },
+            { kernel: "The forest burned.", constraint: "Start with an -ed verb (Terrified...).", solution: "Terrified by the heat, the animals fled as the forest burned." },
+            { kernel: "The computer crashed.", constraint: "Use a semi-colon to connect a related idea.", solution: "The computer crashed; all my work was lost." },
+            { kernel: "The music stopped.", constraint: "Start with 'As soon as'.", solution: "As soon as the music stopped, the dancers froze." },
+            { kernel: "The baby cried.", constraint: "Embed a clause (The baby, whose toy was broken...).", solution: "The baby, whose toy was broken, cried loudly." },
+            { kernel: "The stars shone.", constraint: "Start with a simile (Like...).", solution: "Like diamonds on velvet, the stars shone." },
+            { kernel: "The thief escaped.", constraint: "Use 'however' with correct punctuation (; however,).", solution: "The police arrived quickly; however, the thief escaped." },
+            { kernel: "The sun set.", constraint: "Start with 'Beneath'.", solution: "Beneath the horizon, the sun set." },
+            { kernel: "The rain fell.", constraint: "Start with 'Unless'.", solution: "Unless we find shelter, the rain will soak us." },
+            { kernel: "The door opened.", constraint: "Use an embedded clause (The door, which had been locked, ...).", solution: "The door, which had been locked for years, opened." },
+            { kernel: "The crowd cheered.", constraint: "Start with 'Excited by the goal,'.", solution: "Excited by the goal, the crowd cheered." },
+            { kernel: "The dog barked.", constraint: "Turn into a compound sentence using 'so'.", solution: "The mailman arrived, so the dog barked." },
+            { kernel: "The plane landed.", constraint: "Start with a prepositional phrase (On the runway...).", solution: "On the runway, the plane landed." },
+            { kernel: "The student studied.", constraint: "Start with 'Because'.", solution: "Because the exam was tomorrow, the student studied." },
+            { kernel: "The fire spread.", constraint: "Start with an -ing verb (Moving quickly...).", solution: "Moving quickly through the dry grass, the fire spread." },
+            { kernel: "The phone rang.", constraint: "Use 'meanwhile' to connect two ideas.", solution: "I was cooking dinner; meanwhile, the phone rang." },
+            { kernel: "The ship sailed.", constraint: "Start with 'Before'.", solution: "Before the storm hit, the ship sailed." },
+            { kernel: "The lights went out.", constraint: "Use a relative clause (The lights, which were old, ...).", solution: "The lights, which were old and flickering, went out." },
+            { kernel: "The monster attacked.", constraint: "Start with an -ed verb (Angered by the noise...).", solution: "Angered by the noise, the monster attacked." },
+            { kernel: "The cake burned.", constraint: "Use 'therefore' with a semi-colon.", solution: "I forgot to set the timer; therefore, the cake burned." },
+            { kernel: "The birds sang.", constraint: "Start with a simile (Like a choir...).", solution: "Like a choir in the morning, the birds sang." },
+            { kernel: "The ice melted.", constraint: "Start with 'When'.", solution: "When the sun came out, the ice melted." },
+            { kernel: "The knight fought.", constraint: "Embed a clause (The knight, who was brave, ...).", solution: "The knight, who was brave and strong, fought the dragon." },
+            { kernel: "The treasure was found.", constraint: "Start with 'After years of searching,'.", solution: "After years of searching, the treasure was found." },
+            { kernel: "The wolf howled.", constraint: "Turn into a compound sentence using 'and'.", solution: "The moon rose, and the wolf howled." },
+            { kernel: "The homework was hard.", constraint: "Start with 'Since'.", solution: "Since I didn't listen in class, the homework was hard." },
+            { kernel: "The tree grew.", constraint: "Use a relative clause (The tree, which I planted, ...).", solution: "The tree, which I planted last year, grew tall." },
+            { kernel: "The wind blew.", constraint: "Start with an -ing verb (Howling through the trees...).", solution: "Howling through the trees, the wind blew." },
+            { kernel: "The movie ended.", constraint: "Use 'furthermore' to connect ideas.", solution: "The movie ended abruptly; furthermore, the plot was confusing." },
+            { kernel: "The prisoner escaped.", constraint: "Start with 'During the night,'.", solution: "During the night, the prisoner escaped." },
+            { kernel: "The letter arrived.", constraint: "Start with 'Although'.", solution: "Although it was late, the letter arrived." },
+            { kernel: "The car broke down.", constraint: "Embed a clause (The car, which was brand new, ...).", solution: "The car, which was brand new, broke down." },
+            { kernel: "The river flowed.", constraint: "Start with a simile (Like a silver ribbon...).", solution: "Like a silver ribbon, the river flowed." },
+            { kernel: "The artist painted.", constraint: "Start with an -ed verb (Inspired by the view...).", solution: "Inspired by the view, the artist painted." },
+            { kernel: "The game ended.", constraint: "Use 'nevertheless' with a semi-colon.", solution: "We lost the game; nevertheless, we had fun." },
+            { kernel: "The cat jumped.", constraint: "Start with 'While'.", solution: "While the dog slept, the cat jumped." },
+            { kernel: "The audience clapped.", constraint: "Start with a prepositional phrase (At the end of the show...).", solution: "At the end of the show, the audience clapped." },
+            { kernel: "The snow melted.", constraint: "Turn into a compound sentence using 'yet'.", solution: "It was winter, yet the snow melted." },
+            { kernel: "The police arrived.", constraint: "Start with 'Just as'.", solution: "Just as the robbers left, the police arrived." },
+            { kernel: "The bridge collapsed.", constraint: "Start with an -ing verb (Groaning under the weight...).", solution: "Groaning under the weight, the bridge collapsed." },
+            { kernel: "The flowers bloomed.", constraint: "Use 'consequently' with a semi-colon.", solution: "It rained all week; consequently, the flowers bloomed." },
+            { kernel: "The mystery was solved.", constraint: "Start with 'Thanks to the detective,'.", solution: "Thanks to the detective, the mystery was solved." },
+            { kernel: "The bell rang.", constraint: "Start with 'Whenever'.", solution: "Whenever the class ends, the bell rings." }
+        ];
+
+        // Level 3: The Poet / Lawyer
+        const insanityData = [
+            { kernel: "The experiment failed.", constraint: "Use Personification (make the experiment sound alive/malicious).", solution: "The experiment stubbornly refused to yield results." },
+            { kernel: "The experiment failed.", constraint: "Write it in the Passive Voice to shift blame away from the scientist.", solution: "Mistakes were made, and the experiment was considered a failure." },
+            { kernel: "The experiment failed.", constraint: "Use a 'Not only... but also' structure.", solution: "Not only did the experiment fail, but it also destroyed the lab." },
+            { kernel: "The storm arrived.", constraint: "Use a Metaphor (say the storm WAS something else).", solution: "The storm was a hammer, pounding against the roof." },
+            { kernel: "The politician spoke.", constraint: "Use Hyperbole (extreme exaggeration).", solution: "The politician spoke for a thousand years without saying a word." },
+            { kernel: "The car is fast.", constraint: "Write it as a rhetorical question.", solution: "Is there any machine on earth faster than this car?" },
+            { kernel: "The homework is hard.", constraint: "Use Alliteration (repeated sounds).", solution: "This horrible homework hurts my head." },
+            { kernel: "I am tired.", constraint: "Use a Simile using an unexpected object.", solution: "I am as tired as an old shoe." },
+            { kernel: "The city was loud.", constraint: "Use Sensory Imagery (describe the specific sounds).", solution: "The city screamed with sirens, honking horns, and shouting vendors." },
+            { kernel: "The winter was cold.", constraint: "Use Pathetic Fallacy (the weather reflects a mood).", solution: "The cruel wind howled, mocking our shivering bodies." },
+            { kernel: "He made a mistake.", constraint: "Use Litotes (understatement using negatives).", solution: "His decision was not exactly the smartest move." },
+            { kernel: "The war started.", constraint: "Use Juxtaposition (contrast two opposites).", solution: "As the birds sang their morning song, the first bombs began to fall." },
+            { kernel: "She is smart.", constraint: "Use an Allusion (refer to a famous smart person).", solution: "She is the Einstein of our class." },
+            { kernel: "The room was messy.", constraint: "Use Irony.", solution: "The room was a pristine example of a disaster zone." },
+            { kernel: "Time passed slowly.", constraint: "Start with three present participles (-ing words).", solution: "Dripping, dragging, crawling, time passed slowly." },
+            { kernel: "The door closed.", constraint: "Use Onomatopoeia (sound words).", solution: "The door slammed with a deafening bang." },
+            { kernel: "The idea is good.", constraint: "Use a Paradox (a statement that seems contradictory).", solution: "This idea is so crazy that it just might make perfect sense." },
+            { kernel: "The sun set.", constraint: "Use Synecdoche (a part represents the whole, or vice versa).", solution: "All eyes watched the dying light." },
+            { kernel: "He was angry.", constraint: "Describe his anger using a color metaphor.", solution: "He saw nothing but red." },
+            { kernel: "The building is tall.", constraint: "Use Personification.", solution: "The skyscraper scratched the belly of the clouds." },
+            { kernel: "They argued.", constraint: "Write it as a Fragment (incomplete sentence) for effect.", solution: "Shouting. Screaming. Silence." },
+            { kernel: "The water is cold.", constraint: "Use Hyperbole.", solution: "The water was colder than the heart of an iceberg." },
+            { kernel: "She sang well.", constraint: "Use a Metaphor.", solution: "Her voice was liquid gold." },
+            { kernel: "The dog barked.", constraint: "Use Repetition for emphasis.", solution: "The dog barked, and barked, and barked until the lights came on." },
+            { kernel: "It was a happy day.", constraint: "Use Pathetic Fallacy (weather reflects mood).", solution: "The sun beamed down on us, celebrating our victory." },
+            { kernel: "He was scared.", constraint: "Show, Don't Tell (describe physical reactions).", solution: "His hands trembled and cold sweat trickled down his spine." },
+            { kernel: "The forest is dark.", constraint: "Use Sibilance (repeated 's' sounds).", solution: "The shadows slipped silently through the sleeping trees." },
+            { kernel: "I am hungry.", constraint: "Use Hyperbole.", solution: "I could eat a horse right now." },
+            { kernel: "The thief stole the money.", constraint: "Use Passive Voice.", solution: "The money was stolen by the thief." },
+            { kernel: "She is kind.", constraint: "Use a Simile.", solution: "She is as gentle as a summer breeze." },
+            { kernel: "The test was easy.", constraint: "Use an Idiom.", solution: "The test was a piece of cake." },
+            { kernel: "The car crashed.", constraint: "Use Onomatopoeia.", solution: "CRUNCH! The metal twisted and shrieked." },
+            { kernel: "He ran fast.", constraint: "Use a Metaphor.", solution: "He was a cheetah chasing its prey." },
+            { kernel: "The mood was sad.", constraint: "Use a rhetorical question.", solution: "Could the day possibly get any worse?" },
+            { kernel: "The house is old.", constraint: "Use Personification.", solution: "The house groaned in the wind, complaining of its age." },
+            { kernel: "She lied.", constraint: "Use Euphemism (make it sound nicer).", solution: "She was economical with the truth." },
+            { kernel: "The fire is hot.", constraint: "Use Sensory Imagery (focus on heat).", solution: "The heat blistered my skin and singed my eyebrows." },
+            { kernel: "The night is quiet.", constraint: "Use Alliteration.", solution: "The silent stars slept in the sky." },
+            { kernel: "He is strong.", constraint: "Use an Allusion (refer to a strong character).", solution: "He has the strength of Hercules." },
+            { kernel: "The problem is big.", constraint: "Use Understatement.", solution: "We have a slight situation on our hands." },
+            { kernel: "The bird flew away.", constraint: "Use Juxtaposition (freedom vs captivity).", solution: "Leaving the cage behind, the bird soared into the limitless sky." },
+            { kernel: "The rain fell.", constraint: "Use Repetition.", solution: "Rain, rain, nothing but rain." },
+            { kernel: "The team won.", constraint: "Use Irony (if they expected to lose).", solution: "Against all odds and logic, we somehow won." },
+            { kernel: "The computer broke.", constraint: "Use Personification.", solution: "The computer decided to take a permanent vacation." },
+            { kernel: "I am busy.", constraint: "Use a Metaphor.", solution: "I am drowning in work." },
+            { kernel: "The road is long.", constraint: "Use Hyperbole.", solution: "This road goes on forever." },
+            { kernel: "The cat is soft.", constraint: "Use a Simile.", solution: "The cat is like a cloud of fur." },
+            { kernel: "The secret is out.", constraint: "Use an Idiom.", solution: "The cat is out of the bag." },
+            { kernel: "The silence was awkward.", constraint: "Use Synesthesia (mixing senses).", solution: "The silence was so heavy I could taste it." },
+            { kernel: "The ghost is scary.", constraint: "Use a Rhetorical Question.", solution: "Who isn't afraid of a specter in the night?" }
+        ];
+
+        // --- APP LOGIC ---
+
+        const state = {
+            beginner: null,
+            advanced: null,
+            insanity: null
+        };
+
+        const datasets = {
+            beginner: beginnerData,
+            advanced: advancedData,
+            insanity: insanityData
+        };
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            lucide.createIcons();
+        }
+
+        function getRandomChallenge(level) {
+            const data = datasets[level];
+            const randomIndex = Math.floor(Math.random() * data.length);
+            return data[randomIndex];
+        }
+
+        function loadNewChallenge(level) {
+            // 1. Get random data
+            const challenge = getRandomChallenge(level);
+            state[level] = challenge;
+            
+            // 2. Update UI
+            document.getElementById(`kernel-${level}`).textContent = challenge.kernel;
+            document.getElementById(`constraint-${level}`).textContent = challenge.constraint;
+            
+            // 3. Clear Input
+            document.getElementById(`editor-${level}`).value = "";
+            
+            // 4. Hide results
+            const resultCard = document.getElementById(`result-${level}`);
+            resultCard.classList.add('hidden');
+        }
+
+        function revealSolution(level) {
+            const currentChallenge = state[level];
+            if (!currentChallenge) return;
+
+            const resultCard = document.getElementById(`result-${level}`);
+            const solutionText = document.getElementById(`solution-${level}`);
+
+            // Show data
+            solutionText.textContent = currentChallenge.solution;
+
+            // Reveal card
+            resultCard.classList.remove('hidden');
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Initialize icons and load initial data
+        window.addEventListener('DOMContentLoaded', () => {
+            loadNewChallenge('beginner');
+            loadNewChallenge('advanced');
+            loadNewChallenge('insanity');
+            lucide.createIcons();
+        });
+
+    </script>
+</body>
+</html>
